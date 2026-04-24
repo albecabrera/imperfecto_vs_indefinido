@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indefinido &amp; Imperfecto — Q1 Español</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f6f8;color:#1a1a1a;min-height:100vh}
+.header{background:linear-gradient(135deg,#0F6E56 0%,#1D9E75 100%);color:#fff;padding:1.5rem 1.25rem 1rem;text-align:center}
+.header h1{font-size:22px;font-weight:600;margin-bottom:4px}
+.header p{font-size:14px;opacity:0.85}
+.tabs{display:flex;gap:0;border-bottom:2px solid #e0e0e0;background:#fff;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{padding:12px 16px;font-size:13px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;color:#666;transition:all 0.15s;font-family:inherit}
+.tab.active{color:#0F6E56;border-bottom-color:#0F6E56;font-weight:600}
+.tab:hover:not(.active){background:#f9f9f9;color:#333}
+.section{display:none;padding:1.25rem 1rem;max-width:800px;margin:0 auto}
+.section.active{display:block}
+.progress-wrap{margin-bottom:1rem}
+.progress-bar-bg{background:#e8e8e8;border-radius:999px;height:8px;overflow:hidden;margin-bottom:6px}
+.progress-bar{height:8px;background:#1D9E75;border-radius:999px;transition:width 0.4s;width:0%}
+.progress-label{font-size:13px;color:#888}
+.result-banner{display:none;border-radius:10px;padding:14px 16px;margin-bottom:1.25rem;font-size:15px;font-weight:500}
+.result-banner.good{background:#EAF3DE;color:#2d6a1f;border:1px solid #b6d98a}
+.result-banner.bad{background:#FCEBEB;color:#8b2020;border:1px solid #f5a0a0}
+.result-banner.visible{display:block}
+.ex-block{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.ex-nr{font-size:12px;color:#aaa;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
+.sentence{font-size:16px;line-height:2.4;color:#1a1a1a}
+.blank{border:none;border-bottom:2px solid #378ADD;background:transparent;font-size:16px;font-family:inherit;color:#1a1a1a;width:160px;text-align:center;outline:none;padding:0 4px;transition:border-color 0.2s}
+.blank:focus{border-bottom-color:#1D9E75}
+.blank.correct{border-bottom-color:#1D9E75;background:#EAF3DE;border-radius:4px 4px 0 0;color:#2d6a1f}
+.blank.wrong{border-bottom-color:#e24b4a;background:#FCEBEB;border-radius:4px 4px 0 0;color:#8b2020}
+.hint{display:block;font-size:11px;color:#aaa;text-align:center;margin-top:2px}
+.tip-box{display:none;background:#EBF4FF;border-left:3px solid #378ADD;padding:10px 12px;border-radius:0 8px 8px 0;margin-top:10px;font-size:13px;color:#555;line-height:1.6}
+.tip-box.visible{display:block}
+.sig-input-row{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sig-input-row label{font-size:13px;color:#666;font-weight:600;white-space:nowrap}
+.sig-blank{border:none;border-bottom:2px solid #BA7517;background:transparent;font-size:14px;font-family:inherit;color:#1a1a1a;width:200px;outline:none;padding:2px 4px;transition:border-color 0.2s}
+.sig-blank::placeholder{color:#ccc;font-style:italic}
+.sig-blank:focus{border-bottom-color:#EF9F27}
+.sig-blank.correct{border-bottom-color:#1D9E75;background:#EAF3DE;border-radius:4px 4px 0 0;color:#2d6a1f}
+.sig-blank.wrong{border-bottom-color:#e24b4a;background:#FCEBEB;border-radius:4px 4px 0 0;color:#8b2020}
+.sig-badge-inline{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:6px}
+.indef-badge{background:#E1F5EE;color:#0F6E56}
+.imp-badge{background:#E6F1FB;color:#185FA5}
+.btn-row{display:flex;gap:10px;margin-top:1.5rem;flex-wrap:wrap}
+button{padding:10px 22px;border-radius:8px;font-size:14px;cursor:pointer;font-family:inherit;border:none;transition:all 0.15s}
+button.primary{background:#1D9E75;color:#fff}
+button.primary:hover{background:#0F6E56}
+button.secondary{background:#fff;color:#555;border:1px solid #d0d0d0}
+button.secondary:hover{background:#f5f5f5}
+.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+@media(max-width:500px){.sig-grid{grid-template-columns:1fr}}
+.sig-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem}
+.sig-badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:6px;margin-bottom:10px}
+.sig-badge.indef{background:#E1F5EE;color:#0F6E56}
+.sig-badge.imp{background:#E6F1FB;color:#185FA5}
+.sig-card ul{list-style:none}
+.sig-card li{font-size:14px;padding:5px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:baseline}
+.sig-card li:last-child{border-bottom:none}
+.sig-card li span{font-size:12px;color:#aaa}
+.section-head{font-size:15px;font-weight:600;color:#1a1a1a;margin:1.25rem 0 0.75rem;padding-bottom:4px;border-bottom:2px solid #1D9E75;display:inline-block}
+.verb-table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:1.25rem;background:#fff;border-radius:10px;overflow:hidden;border:1px solid #e5e5e5}
+.verb-table th{text-align:left;padding:10px 12px;background:#f8f8f8;font-weight:600;color:#555;font-size:13px;border-bottom:1px solid #e5e5e5}
+.verb-table td{padding:9px 12px;border-bottom:1px solid #f0f0f0;color:#1a1a1a}
+.verb-table tr:last-child td{border-bottom:none}
+.note{font-size:12px;color:#888;margin-bottom:1rem;font-style:italic}
+.score-pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #e5e5e5;border-radius:999px;padding:4px 12px;font-size:13px;color:#555;margin-bottom:1rem}
+.score-pill strong{color:#0F6E56}
+.intro-box{background:#fff7e6;border:1px solid #f7d87c;border-radius:10px;padding:12px 14px;margin-bottom:1.25rem;font-size:13px;color:#7a5000;line-height:1.7}
+.intro-box strong{color:#5a3800}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:1.25rem;padding:1.5rem 0}
+.qr-box{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,0.06);display:inline-block}
+.qr-url{font-size:14px;color:#1D9E75;font-weight:600;word-break:break-all;text-align:center;text-decoration:none;display:block;margin-top:8px}
+.qr-url:hover{text-decoration:underline}
+canvas#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;display:none}
+.copy-msg{font-size:13px;color:#1D9E75;text-align:center;margin-top:8px;min-height:20px}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="header">
+  <h1>Indefinido &amp; Imperfecto</h1>
+  <p>Übungen Q1 Spanisch</p>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="showTab('luecken',this)">Lückentext</div>
+  <div class="tab" onclick="showTab('signalex',this)">Signalwörter erkennen</div>
+  <div class="tab" onclick="showTab('signalw',this)">Referenz</div>
+  <div class="tab" onclick="showTab('verben',this)">Irreguläre Verben</div>
+  <div class="tab" onclick="showTab('tandem',this)">Tandem-Dialog</div>
+  <div class="tab" onclick="showTab('share',this)">QR-Code</div>
+</div>
+
+<!-- TAB 1: Lückentext -->
+<div id="luecken" class="section active">
+  <div id="result-banner" class="result-banner"></div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar" id="prog"></div></div>
+    <div class="progress-label" id="prog-label">0 von 20 ausgefüllt</div>
+  </div>
+  <div id="exercises"></div>
+  <div class="btn-row">
+    <button class="primary" onclick="checkAll()">Alle überprüfen</button>
+    <button class="secondary" onclick="showTips()">Tipps anzeigen</button>
+    <button class="secondary" onclick="resetAll()">Neu starten</button>
+  </div>
+</div>
+
+<!-- TAB 2: Signalwörter erkennen (NEW) -->
+<div id="signalex" class="section">
+  <div class="intro-box">
+    <strong>So funktioniert diese Übung:</strong><br>
+    1. Lies den Satz und finde das <strong>Signalwort</strong> (z.B. <em>ayer, siempre, de repente…</em>)<br>
+    2. Trage das Signalwort im zweiten Feld ein<br>
+    3. Konjugiere das Verb und trage die richtige Form ein<br>
+    Beide Felder werden gemeinsam geprüft!
+  </div>
+  <div id="sig-result-banner" class="result-banner"></div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar" id="sig-prog"></div></div>
+    <div class="progress-label" id="sig-prog-label">0 von 20 ausgefüllt</div>
+  </div>
+  <div id="signal-exercises"></div>
+  <div class="btn-row">
+    <button class="primary" onclick="checkSignalAll()">Alle überprüfen</button>
+    <button class="secondary" onclick="showSignalTips()">Tipps anzeigen</button>
+    <button class="secondary" onclick="resetSignalAll()">Neu starten</button>
+  </div>
+</div>
+
+<!-- TAB 3: Referenz (existing "Signalwörter") -->
+<div id="signalw" class="section">
+  <div class="section-head">Verwendungsregeln</div>
+  <div class="sig-card" style="margin-bottom:1rem">
+    <ul>
+      <li><strong>Indefinido</strong><span>abgeschlossene Handlung, einmaliges Ereignis, Abfolge</span></li>
+      <li><strong>Imperfecto</strong><span>Gewohnheit, Beschreibung, Hintergrundhandlung</span></li>
+      <li><strong>Kombination</strong><span>Imperfecto (laufend) + Indefinido (Unterbrechung)</span></li>
+    </ul>
+  </div>
+  <div class="sig-grid">
+    <div class="sig-card">
+      <div class="sig-badge indef">Indefinido</div>
+      <ul>
+        <li>ayer<span>gestern</span></li>
+        <li>anoche<span>gestern Abend</span></li>
+        <li>anteayer<span>vorgestern</span></li>
+        <li>el otro día<span>neulich</span></li>
+        <li>la semana pasada<span>letzte Woche</span></li>
+        <li>el mes pasado<span>letzten Monat</span></li>
+        <li>el año pasado<span>letztes Jahr</span></li>
+        <li>el lunes pasado<span>letzten Montag</span></li>
+        <li>en 2010 / en marzo<span>Zeitangabe</span></li>
+        <li>una vez / dos veces<span>einmal / zweimal</span></li>
+        <li>de repente / de pronto<span>plötzlich</span></li>
+      </ul>
+    </div>
+    <div class="sig-card">
+      <div class="sig-badge imp">Imperfecto</div>
+      <ul>
+        <li>siempre<span>immer</span></li>
+        <li>todos los días<span>jeden Tag</span></li>
+        <li>todas las semanas<span>jede Woche</span></li>
+        <li>normalmente<span>normalerweise</span></li>
+        <li>generalmente<span>allgemein</span></li>
+        <li>antes<span>früher</span></li>
+        <li>mientras<span>während</span></li>
+        <li>a menudo<span>oft</span></li>
+        <li>frecuentemente<span>häufig</span></li>
+        <li>muchas veces<span>viele Male</span></li>
+        <li>de pequeño/a<span>als ich klein war</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: Irreguläre Verben -->
+<div id="verben" class="section">
+  <div class="section-head">Totalmente irregulares — Indefinido</div>
+  <table class="verb-table">
+    <tr><th>Infinitivo</th><th>yo</th><th>tú</th><th>él/ella</th><th>nosotros</th><th>ellos</th></tr>
+    <tr><td><strong>ser/ir</strong></td><td>fui</td><td>fuiste</td><td>fue</td><td>fuimos</td><td>fueron</td></tr>
+    <tr><td><strong>dar</strong></td><td>di</td><td>diste</td><td>dio</td><td>dimos</td><td>dieron</td></tr>
+  </table>
+  <div class="section-head">Raíz irregular — Indefinido</div>
+  <table class="verb-table">
+    <tr><th>Infinitivo</th><th>Raíz</th><th>Endung yo/tú/él/nos/vos/ellos</th></tr>
+    <tr><td>andar</td><td>anduv-</td><td rowspan="12" style="color:#888;font-size:13px;vertical-align:middle">-e / -iste / -o<br>-imos / -isteis<br>-ieron (*-eron bei j-Stämmen)</td></tr>
+    <tr><td>decir *</td><td>dij-</td></tr>
+    <tr><td>estar</td><td>estuv-</td></tr>
+    <tr><td>hacer</td><td>hiz/hic-</td></tr>
+    <tr><td>poder</td><td>pud-</td></tr>
+    <tr><td>poner</td><td>pus-</td></tr>
+    <tr><td>querer</td><td>quis-</td></tr>
+    <tr><td>saber</td><td>sup-</td></tr>
+    <tr><td>tener</td><td>tuv-</td></tr>
+    <tr><td>traer *</td><td>traj-</td></tr>
+    <tr><td>venir</td><td>vin-</td></tr>
+    <tr><td>traducir *</td><td>traduj-</td></tr>
+  </table>
+  <p class="note">* Bei -j-Stämmen (decir, traer, traducir): 3. Pl. → -eron (nicht -ieron)</p>
+  <div class="section-head">Irregularidad vocálica — 3ª persona</div>
+  <table class="verb-table">
+    <tr><th>Infinitivo</th><th>3ª sing.</th><th>3ª pl.</th></tr>
+    <tr><td>dormir</td><td>durmió</td><td>durmieron</td></tr>
+    <tr><td>morir</td><td>murió</td><td>murieron</td></tr>
+    <tr><td>pedir</td><td>pidió</td><td>pidieron</td></tr>
+    <tr><td>repetir</td><td>repitió</td><td>repitieron</td></tr>
+    <tr><td>preferir</td><td>prefirió</td><td>prefirieron</td></tr>
+    <tr><td>servir</td><td>sirvió</td><td>sirvieron</td></tr>
+    <tr><td>reír/sonreír</td><td>rio/sonrió</td><td>rieron/sonrieron</td></tr>
+    <tr><td>caer</td><td>cayó</td><td>cayeron</td></tr>
+    <tr><td>construir</td><td>construyó</td><td>construyeron</td></tr>
+    <tr><td>leer</td><td>leyó</td><td>leyeron</td></tr>
+    <tr><td>oír</td><td>oyó</td><td>oyeron</td></tr>
+  </table>
+  <div class="section-head">Imperfecto — irregulares</div>
+  <table class="verb-table">
+    <tr><th>Infinitivo</th><th>yo</th><th>tú</th><th>él/ella</th><th>nosotros</th><th>ellos</th></tr>
+    <tr><td><strong>ser</strong></td><td>era</td><td>eras</td><td>era</td><td>éramos</td><td>eran</td></tr>
+    <tr><td><strong>ir</strong></td><td>iba</td><td>ibas</td><td>iba</td><td>íbamos</td><td>iban</td></tr>
+    <tr><td><strong>ver</strong></td><td>veía</td><td>veías</td><td>veía</td><td>veíamos</td><td>veían</td></tr>
+  </table>
+</div>
+
+<!-- TAB 5: Tandem-Dialog -->
+<div id="tandem" class="section">
+  <p style="font-size:13px;color:#888;margin-bottom:1rem">Setze die Verben im Indefinido ein. Kontrolliere danach deine Antworten.</p>
+  <div id="tandem-ex"></div>
+  <div class="btn-row">
+    <button class="primary" onclick="checkTandem()">Überprüfen</button>
+    <button class="secondary" onclick="resetTandem()">Neu starten</button>
+  </div>
+  <div id="tandem-result" class="result-banner" style="margin-top:1rem"></div>
+</div>
+
+<!-- TAB 6: QR-Code & Link -->
+<div id="share" class="section">
+  <div class="section-head">Diese Übung teilen</div>
+  <p style="font-size:14px;color:#555;margin:0.75rem 0 1.25rem;line-height:1.7">
+    Scanne den QR-Code mit deinem Smartphone oder kopiere den Link — du gelangst direkt zur interaktiven Übung.
+  </p>
+  <div class="qr-wrap">
+    <div class="qr-box">
+      <div id="qrcode"></div>
+      <a id="site-link" class="qr-url" href="https://albecabrera.github.io/imperfecto_vs_indefinido/" target="_blank">
+        albecabrera.github.io/imperfecto_vs_indefinido/
+      </a>
+    </div>
+    <div style="text-align:center">
+      <button class="primary" onclick="copyLink()">Link kopieren</button>
+      <p class="copy-msg" id="copy-msg"></p>
+    </div>
+  </div>
+  <div class="sig-card" style="margin-top:0.5rem">
+    <ul>
+      <li>Lückentext<span>20 Sätze — Indefinido &amp; Imperfecto</span></li>
+      <li>Signalwörter erkennen<span>20 Sätze — Signalwort + Verbform</span></li>
+      <li>Irreguläre Verben<span>Vollständige Referenztabellen</span></li>
+      <li>Tandem-Dialog<span>5 Sätze im Dialog</span></li>
+    </ul>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ─── Lückentext exercises (existing) ─── */
+const exercises=[
+  {s:"El mes pasado ___ (yo, ir) de vacaciones a Italia.",a:"fui",t:"indefinido",tip:"Signalwort: 'el mes pasado' → Indefinido. ir ist total unregelmäßig: yo → fui"},
+  {s:"___ (yo, visitar) un pueblo pequeño.",a:"visité",t:"indefinido",tip:"Abgeschlossene Handlung → Indefinido. visitar → visité (Akzent auf der letzten Silbe!)"},
+  {s:"Antes, mi familia y yo ___ (viajar) todos los años a este pueblo.",a:"viajábamos",t:"imperfecto",tip:"Signalwörter: 'todos los años' + 'antes' → Imperfecto. viajar → viajábamos"},
+  {s:"Siempre ___ (ser) unas semanas maravillosas.",a:"eran",t:"imperfecto",tip:"Signalwort: 'siempre' → Imperfecto. ser → eran (irregular, 3ª pl.)"},
+  {s:"Me ___ (gustar) nadar en el mar.",a:"gustaba",t:"imperfecto",tip:"Beschreibung/Gewohnheit → Imperfecto. gustar → gustaba"},
+  {s:"Siempre ___ (nosotros, buscar) conchas.",a:"buscábamos",t:"imperfecto",tip:"Signalwort: 'siempre' → Imperfecto. buscar → buscábamos"},
+  {s:"Un día, ___ (yo, encontrar) una gaviota herida.",a:"encontré",t:"indefinido",tip:"Signalwort: 'un día' → einmaliges Ereignis = Indefinido. encontrar → encontré"},
+  {s:"La ___ (nosotros, llevar) al veterinario.",a:"llevamos",t:"indefinido",tip:"Abgeschlossene Handlung → Indefinido. llevar → llevamos"},
+  {s:"Mis padres ___ (tener que) trabajar.",a:"tenían que",t:"imperfecto",tip:"Hintergrundinfo/Zustand → Imperfecto. tener → tenían (+ que)"},
+  {s:"___ (yo, reservar) los billetes para el vuelo.",a:"reservé",t:"indefinido",tip:"Konkrete, abgeschlossene Handlung → Indefinido. reservar → reservé"},
+  {s:"___ (yo, llegar) por las tardes en el aeropuerto.",a:"llegué",t:"indefinido",tip:"Indefinido. llegar → llegué (Achtung: -gué vor e!)"},
+  {s:"Los amigos de mis padres me ___ (ellos, recoger).",a:"recogieron",t:"indefinido",tip:"Indefinido. recoger → recogieron"},
+  {s:"Casi todos los días ___ (yo, estar) en la playa.",a:"estaba",t:"imperfecto",tip:"Signalwort: 'casi todos los días' → Imperfecto. estar → estaba"},
+  {s:"Un día ___ (nosotros, visitar) Venecia.",a:"visitamos",t:"indefinido",tip:"'un día' → Indefinido. visitar → visitamos"},
+  {s:"El sábado ___ (yo, ir) al centro con una amiga.",a:"fui",t:"indefinido",tip:"Signalwort: 'el sábado' → Indefinido. ir → fui (total unregelmäßig)"},
+  {s:"___ (nosotros, comprar) un regalo para el cumpleaños.",a:"compramos",t:"indefinido",tip:"Abgeschlossene Handlung → Indefinido. comprar → compramos"},
+  {s:"De repente ___ (él, hacer) algo inesperado.",a:"hizo",t:"indefinido",tip:"Signalwort: 'de repente' → Indefinido. hacer → hizo (raíz: hic-)"},
+  {s:"Normalmente ___ (yo, quedar) con mis amigos los domingos.",a:"quedaba",t:"imperfecto",tip:"Signalwort: 'normalmente' → Imperfecto. quedar → quedaba"},
+  {s:"___ (yo, ver) Netflix toda la tarde.",a:"vi",t:"indefinido",tip:"Abgeschlossene Handlung → Indefinido. ver → vi (unregelmäßig)"},
+  {s:"Mientras yo ___ (leer), mi hermano ___ (poner) música.",a:"leía / puso",t:"imperfecto + indefinido",tip:"leía: laufende Handlung (Imperfecto, leer→leía). puso: Unterbrechung (Indefinido, poner→puso)"}
+];
+
+/* ─── Signal-word exercises (NEW) ─── */
+const signalExercises=[
+  {s:"Ayer ___ (yo, hablar) con mi profesora de español.",signal:"ayer",a:"hablé",t:"indefinido",tip:"<em>ayer</em> = gestern → Indefinido (abgeschlossene Handlung). hablar → <strong>hablé</strong>"},
+  {s:"Siempre ___ (nosotros, comer) juntos los domingos.",signal:"siempre",a:"comíamos",t:"imperfecto",tip:"<em>siempre</em> = immer → Imperfecto (Gewohnheit). comer → <strong>comíamos</strong>"},
+  {s:"La semana pasada ___ (ella, escribir) tres cartas a sus amigos.",signal:"la semana pasada",a:"escribió",t:"indefinido",tip:"<em>la semana pasada</em> = letzte Woche → Indefinido. escribir → <strong>escribió</strong>"},
+  {s:"De repente ___ (él, caer) al suelo y todos se asustaron.",signal:"de repente",a:"cayó",t:"indefinido",tip:"<em>de repente</em> = plötzlich → Indefinido. caer → <strong>cayó</strong> (Achtung Orthographie!)"},
+  {s:"Todos los días ___ (yo, ir) al colegio en bicicleta.",signal:"todos los días",a:"iba",t:"imperfecto",tip:"<em>todos los días</em> = jeden Tag → Imperfecto (Gewohnheit). ir → <strong>iba</strong> (irregular!)"},
+  {s:"Anoche ___ (nosotros, ver) una película de terror.",signal:"anoche",a:"vimos",t:"indefinido",tip:"<em>anoche</em> = gestern Abend → Indefinido. ver → <strong>vimos</strong> (irregular!)"},
+  {s:"Antes ___ (ella, ser) muy tímida, pero ahora es muy extrovertida.",signal:"antes",a:"era",t:"imperfecto",tip:"<em>antes</em> = früher → Imperfecto (Beschreibung). ser → <strong>era</strong> (irregular!)"},
+  {s:"El año pasado ___ (ellos, venir) a visitarnos en verano.",signal:"el año pasado",a:"vinieron",t:"indefinido",tip:"<em>el año pasado</em> = letztes Jahr → Indefinido. venir → <strong>vinieron</strong> (raíz: vin-)"},
+  {s:"Normalmente ___ (yo, hacer) los deberes por la tarde.",signal:"normalmente",a:"hacía",t:"imperfecto",tip:"<em>normalmente</em> = normalerweise → Imperfecto. hacer → <strong>hacía</strong>"},
+  {s:"Una vez ___ (yo, conocer) a una persona famosa en Madrid.",signal:"una vez",a:"conocí",t:"indefinido",tip:"<em>una vez</em> = einmal → Indefinido (einmalig). conocer → <strong>conocí</strong>"},
+  {s:"Muchas veces ___ (nosotros, jugar) al fútbol después del colegio.",signal:"muchas veces",a:"jugábamos",t:"imperfecto",tip:"<em>muchas veces</em> = viele Male → Imperfecto. jugar → <strong>jugábamos</strong> (u→ue nur im Präsens!)"},
+  {s:"El otro día ___ (tú, tener) que estudiar todo el día.",signal:"el otro día",a:"tuviste",t:"indefinido",tip:"<em>el otro día</em> = neulich → Indefinido. tener → <strong>tuviste</strong> (raíz: tuv-)"},
+  {s:"Generalmente ___ (ella, levantarse) muy temprano para trabajar.",signal:"generalmente",a:"se levantaba",t:"imperfecto",tip:"<em>generalmente</em> = allgemein → Imperfecto. levantarse → <strong>se levantaba</strong>"},
+  {s:"Anteayer ___ (yo, estar) en el médico porque me dolía la cabeza.",signal:"anteayer",a:"estuve",t:"indefinido",tip:"<em>anteayer</em> = vorgestern → Indefinido. estar → <strong>estuve</strong> (raíz: estuv-)"},
+  {s:"A menudo ___ (ellos, salir) a pasear por el parque con su perro.",signal:"a menudo",a:"salían",t:"imperfecto",tip:"<em>a menudo</em> = oft → Imperfecto (Gewohnheit). salir → <strong>salían</strong>"},
+  {s:"De pronto ___ (él, decir) algo increíble que nadie esperaba.",signal:"de pronto",a:"dijo",t:"indefinido",tip:"<em>de pronto</em> = plötzlich → Indefinido. decir → <strong>dijo</strong> (raíz: dij-)"},
+  {s:"Frecuentemente ___ (yo, leer) antes de dormir cuando era niño.",signal:"frecuentemente",a:"leía",t:"imperfecto",tip:"<em>frecuentemente</em> = häufig → Imperfecto. leer → <strong>leía</strong> (Achtung: Akzent!)"},
+  {s:"El mes pasado ___ (ella, poner) un negocio de ropa en el centro.",signal:"el mes pasado",a:"puso",t:"indefinido",tip:"<em>el mes pasado</em> = letzten Monat → Indefinido. poner → <strong>puso</strong> (raíz: pus-)"},
+  {s:"De pequeño ___ (yo, querer) ser astronauta y explorar el espacio.",signal:"de pequeño",a:"quería",t:"imperfecto",tip:"<em>de pequeño</em> = als ich klein war → Imperfecto. querer → <strong>quería</strong>"},
+  {s:"Dos veces ___ (nosotros, poder) ganar el campeonato regional.",signal:"dos veces",a:"pudimos",t:"indefinido",tip:"<em>dos veces</em> = zweimal → Indefinido (einmalig/zählbar). poder → <strong>pudimos</strong> (raíz: pud-)"}
+];
+
+const tandem=[
+  {s:"¡Hola! ¿Qué ___ (tú, hacer) el fin de semana?",a:"hiciste",tip:"hacer → hiciste (raíz irregular: hic-/hiz-)"},
+  {s:"¿Entonces, ___ (vosotros, ir) a una fiesta?",a:"fuisteis",tip:"ir → fuisteis (total unregelmäßig)"},
+  {s:"Sí, ___ (nosotros, ir) a casa de Pablo.",a:"fuimos",tip:"ir → fuimos"},
+  {s:"Bueno, ___ (yo, estudiar) para mi examen de inglés.",a:"estudié",tip:"estudiar → estudié (Akzent!)"},
+  {s:"___ (yo, ver) Netflix y ___ (yo, quedar) con unos amigos.",a:"vi / quedé",tip:"ver → vi (unregelmäßig); quedar → quedé"}
+];
+
+/* ─── Build: Lückentext ─── */
+function buildExercises(){
+  const c=document.getElementById('exercises');c.innerHTML='';
+  exercises.forEach((ex,i)=>{
+    const parts=ex.s.split('___');
+    const tColor=ex.t.includes('imperfecto')&&ex.t.includes('indefinido')?'#BA7517':ex.t==='indefinido'?'#0F6E56':'#185FA5';
+    let html=`<div class="ex-block" id="ex${i}"><div class="ex-nr">Aufgabe ${i+1} — <span style="color:${tColor}">${ex.t}</span></div><div class="sentence">`;
+    const hint=ex.s.match(/\(([^)]+)\)/)?.[0]||'';
+    html+=parts[0]+`<span style="display:inline-block;vertical-align:bottom"><input class="blank" id="inp${i}" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="updateProgress()"/><span class="hint">${hint}</span></span>`+(parts[1]||'').replace(/\([^)]+\)/,'');
+    html+=`</div><div class="tip-box" id="tip${i}"></div></div>`;
+    c.innerHTML+=html;
+  });
+}
+
+/* ─── Build: Signalwörter erkennen ─── */
+function buildSignalExercises(){
+  const c=document.getElementById('signal-exercises');c.innerHTML='';
+  signalExercises.forEach((ex,i)=>{
+    const parts=ex.s.split('___');
+    const tColor=ex.t==='indefinido'?'#0F6E56':'#185FA5';
+    const tBadge=ex.t==='indefinido'?'indef-badge':'imp-badge';
+    const hint=ex.s.match(/\(([^)]+)\)/)?.[0]||'';
+    let html=`<div class="ex-block" id="sex${i}">
+      <div class="ex-nr">Aufgabe ${i+1} — <span class="sig-badge-inline ${tBadge}">${ex.t}</span></div>
+      <div class="sentence">${parts[0]}<span style="display:inline-block;vertical-align:bottom"><input class="blank" id="svinp${i}" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="updateSigProgress()"/><span class="hint">${hint}</span></span>${(parts[1]||'').replace(/\([^)]+\)/,'')}</div>
+      <div class="sig-input-row">
+        <label for="ssinp${i}">Signalwort:</label>
+        <input class="sig-blank" id="ssinp${i}" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Signalwort eingeben…" oninput="updateSigProgress()"/>
+      </div>
+      <div class="tip-box" id="stip${i}"></div>
+    </div>`;
+    c.innerHTML+=html;
+  });
+}
+
+/* ─── Build: Tandem ─── */
+function buildTandem(){
+  const c=document.getElementById('tandem-ex');c.innerHTML='';
+  tandem.forEach((ex,i)=>{
+    const parts=ex.s.split('___');
+    let html=`<div class="ex-block" id="tex${i}"><div class="ex-nr">Dialog ${i+1}</div><div class="sentence">`;
+    html+=parts[0]+`<input class="blank" id="tinp${i}" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>`+(parts[1]||'').replace(/\([^)]+\)/g,'');
+    html+=`</div><div class="tip-box" id="ttip${i}"></div></div>`;
+    c.innerHTML+=html;
+  });
+}
+
+/* ─── Helpers ─── */
+function norm(s){return s.trim().toLowerCase().replace(/á/g,'a').replace(/é/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u');}
+
+function normSignal(s){
+  return norm(s).replace(/^(el|la|los|las|un|una)\s+/,'').trim();
+}
+
+/* ─── Progress: Lückentext ─── */
+function updateProgress(){
+  const filled=exercises.filter((_,i)=>document.getElementById('inp'+i)?.value.trim().length>0).length;
+  const pct=Math.round(filled/exercises.length*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=filled+' von '+exercises.length+' ausgefüllt';
+}
+
+/* ─── Progress: Signal ─── */
+function updateSigProgress(){
+  const filledV=signalExercises.filter((_,i)=>document.getElementById('svinp'+i)?.value.trim().length>0).length;
+  const filledS=signalExercises.filter((_,i)=>document.getElementById('ssinp'+i)?.value.trim().length>0).length;
+  const filled=Math.min(filledV,filledS);
+  const pct=Math.round(filled/signalExercises.length*100);
+  document.getElementById('sig-prog').style.width=pct+'%';
+  document.getElementById('sig-prog-label').textContent=filled+' von '+signalExercises.length+' vollständig ausgefüllt';
+}
+
+/* ─── Check: Lückentext ─── */
+function checkAll(){
+  let correct=0;
+  exercises.forEach((ex,i)=>{
+    const inp=document.getElementById('inp'+i);if(!inp)return;
+    const answers=ex.a.split('/').map(a=>a.trim());
+    const ok=answers.some(a=>norm(inp.value)===norm(a));
+    inp.className='blank '+(ok?'correct':'wrong');
+    if(ok)correct++;
+    const tip=document.getElementById('tip'+i);
+    if(!ok){tip.innerHTML='<strong>Tipp:</strong> '+ex.tip+'<br><em>Lösung: '+ex.a+'</em>';tip.classList.add('visible');}
+    else tip.classList.remove('visible');
+  });
+  const pct=correct/exercises.length*100;
+  const b=document.getElementById('result-banner');
+  b.textContent=correct+' von '+exercises.length+' richtig ('+Math.round(pct)+'%)'+( pct>=70?' — Sehr gut!':' — Schau dir die Tipps an.');
+  b.className='result-banner visible '+(pct>=70?'good':'bad');
+  if(pct>=70)confetti();
+}
+
+/* ─── Check: Signal exercises ─── */
+function checkSignalAll(){
+  let correct=0;
+  signalExercises.forEach((ex,i)=>{
+    const vinp=document.getElementById('svinp'+i);
+    const sinp=document.getElementById('ssinp'+i);
+    if(!vinp||!sinp)return;
+
+    const verbAnswers=ex.a.split('/').map(a=>a.trim());
+    const verbOk=verbAnswers.some(a=>norm(vinp.value)===norm(a));
+
+    const userSig=normSignal(sinp.value);
+    const expSig=norm(ex.signal);
+    const expSigStripped=normSignal(ex.signal);
+    const sigOk=userSig===expSigStripped||userSig===norm(ex.signal)||(userSig.length>=4&&(expSig.includes(userSig)||expSigStripped.includes(userSig)));
+
+    const allOk=verbOk&&sigOk;
+    if(allOk)correct++;
+
+    vinp.className='blank '+(verbOk?'correct':'wrong');
+    sinp.className='sig-blank '+(sigOk?'correct':'wrong');
+
+    const tip=document.getElementById('stip'+i);
+    if(!allOk){
+      let msg='<strong>Tipp:</strong> '+ex.tip;
+      if(!verbOk)msg+='<br><em>Verbform: '+ex.a+'</em>';
+      if(!sigOk)msg+='<br><em>Signalwort: '+ex.signal+'</em>';
+      tip.innerHTML=msg;tip.classList.add('visible');
+    }else{tip.classList.remove('visible');}
+  });
+  const pct=correct/signalExercises.length*100;
+  const b=document.getElementById('sig-result-banner');
+  b.textContent=correct+' von '+signalExercises.length+' richtig ('+Math.round(pct)+'%)'+( pct>=70?' — Ausgezeichnet!':' — Schau dir die Tipps an.');
+  b.className='result-banner visible '+(pct>=70?'good':'bad');
+  if(pct>=70)confetti();
+}
+
+/* ─── Tips: Signal ─── */
+function showSignalTips(){
+  signalExercises.forEach((ex,i)=>{
+    const tip=document.getElementById('stip'+i);
+    if(tip){tip.innerHTML='<strong>Tipp:</strong> '+ex.tip+'<br><em>Signalwort: '+ex.signal+'</em>';tip.classList.add('visible');}
+  });
+}
+
+/* ─── Reset: Signal ─── */
+function resetSignalAll(){
+  signalExercises.forEach((_,i)=>{
+    const vinp=document.getElementById('svinp'+i);if(vinp){vinp.value='';vinp.className='blank';}
+    const sinp=document.getElementById('ssinp'+i);if(sinp){sinp.value='';sinp.className='sig-blank';}
+    const tip=document.getElementById('stip'+i);if(tip){tip.textContent='';tip.classList.remove('visible');}
+  });
+  document.getElementById('sig-result-banner').className='result-banner';
+  document.getElementById('sig-prog').style.width='0%';
+  document.getElementById('sig-prog-label').textContent='0 von '+signalExercises.length+' vollständig ausgefüllt';
+}
+
+/* ─── Tips & Reset: Lückentext ─── */
+function showTips(){
+  exercises.forEach((ex,i)=>{
+    const tip=document.getElementById('tip'+i);
+    if(tip){tip.innerHTML='<strong>Tipp:</strong> '+ex.tip;tip.classList.add('visible');}
+  });
+}
+function resetAll(){
+  exercises.forEach((_,i)=>{
+    const inp=document.getElementById('inp'+i);if(inp){inp.value='';inp.className='blank';}
+    const tip=document.getElementById('tip'+i);if(tip){tip.textContent='';tip.classList.remove('visible');}
+  });
+  document.getElementById('result-banner').className='result-banner';
+  document.getElementById('prog').style.width='0%';
+  document.getElementById('prog-label').textContent='0 von '+exercises.length+' ausgefüllt';
+}
+
+/* ─── Tandem ─── */
+function checkTandem(){
+  let correct=0;
+  tandem.forEach((ex,i)=>{
+    const inp=document.getElementById('tinp'+i);if(!inp)return;
+    const answers=ex.a.split('/').map(a=>a.trim());
+    const ok=answers.some(a=>norm(inp.value)===norm(a));
+    inp.className='blank '+(ok?'correct':'wrong');
+    if(ok)correct++;
+    const tip=document.getElementById('ttip'+i);
+    if(!ok){tip.innerHTML='<strong>Tipp:</strong> '+ex.tip+'<br><em>Lösung: '+ex.a+'</em>';tip.classList.add('visible');}
+    else tip.classList.remove('visible');
+  });
+  const pct=correct/tandem.length*100;
+  const r=document.getElementById('tandem-result');
+  r.textContent=correct+' von '+tandem.length+' richtig ('+Math.round(pct)+'%)';
+  r.className='result-banner visible '+(pct>=70?'good':'bad');
+  if(pct>=70)confetti();
+}
+function resetTandem(){
+  tandem.forEach((_,i)=>{
+    const inp=document.getElementById('tinp'+i);if(inp){inp.value='';inp.className='blank';}
+    const tip=document.getElementById('ttip'+i);if(tip){tip.textContent='';tip.classList.remove('visible');}
+  });
+  document.getElementById('tandem-result').className='result-banner';
+}
+
+/* ─── Tab navigation ─── */
+function showTab(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+/* ─── QR Code & Link ─── */
+const SITE_URL='https://albecabrera.github.io/imperfecto_vs_indefinido/';
+
+function initQR(){
+  if(typeof QRCode==='undefined')return;
+  new QRCode(document.getElementById('qrcode'),{
+    text:SITE_URL,
+    width:200,height:200,
+    colorDark:'#0F6E56',
+    colorLight:'#ffffff',
+    correctLevel:QRCode.CorrectLevel.M
+  });
+}
+
+function copyLink(){
+  navigator.clipboard.writeText(SITE_URL).then(()=>{
+    const m=document.getElementById('copy-msg');
+    m.textContent='Link kopiert!';
+    setTimeout(()=>{m.textContent='';},2000);
+  }).catch(()=>{
+    const m=document.getElementById('copy-msg');
+    m.textContent=SITE_URL;
+  });
+}
+
+/* ─── Confetti ─── */
+function confetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  canvas.style.display='block';
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const cols=['#1D9E75','#378ADD','#E24B4A','#EF9F27','#534AB7'];
+  const pieces=Array.from({length:160},()=>({
+    x:Math.random()*canvas.width,y:Math.random()*canvas.height-canvas.height,
+    r:Math.random()*6+4,d:Math.random()*3+1,
+    color:cols[Math.floor(Math.random()*5)],
+    tilt:Math.random()*20-10,ta:0
+  }));
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      ctx.beginPath();ctx.lineWidth=p.r;ctx.strokeStyle=p.color;
+      ctx.moveTo(p.x+p.tilt+p.r/4,p.y);ctx.lineTo(p.x+p.tilt,p.y+p.tilt+p.r/4);ctx.stroke();
+      p.ta+=0.1;p.y+=Math.cos(frame/10)*1.5+p.d;p.x+=Math.sin(frame/10)*2;p.tilt=Math.sin(p.ta)*15;
+      if(p.y>canvas.height){p.x=Math.random()*canvas.width;p.y=-20;}
+    });
+    frame++;
+    if(frame<300)requestAnimationFrame(draw);else canvas.style.display='none';
+  }
+  draw();
+}
+
+/* ─── Init ─── */
+buildExercises();
+buildSignalExercises();
+buildTandem();
+window.addEventListener('load',initQR);
+</script>
+</body>
+</html>
